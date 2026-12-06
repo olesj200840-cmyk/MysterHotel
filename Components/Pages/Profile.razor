@@ -1,0 +1,735 @@
+﻿@page "/profile"
+@inject ProfileService ProfileSvc
+@using MysterHotel.Models
+@using MysterHotel.Services
+
+<PageTitle>Личный кабинет — Mystery Motel</PageTitle>
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Bitter:wght@700&family=Caveat:wght@700&family=Inter:wght@400;500;600&family=Oswald:wght@700&display=swap');
+
+    body {
+        background-color: #E8DCC1 !important;
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        color: #203d35;
+    }
+
+    .page-wrapper {
+        max-width: 1312px;
+        margin: 0 auto;
+        padding: 40px 0;
+    }
+
+    /* ШАПКА */
+    .profile-header {
+        background-color: #142D28;
+        padding: 20px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .profile-header__left {
+        display: flex;
+        flex-direction: column;
+        color: #F4E9D1;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .profile-header__title {
+        font-family: 'Oswald', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
+
+    .profile-header__subtitle {
+        font-size: 11px;
+        color: #D7B46B;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .profile-header__nav {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+    }
+
+    .profile-header__link {
+        color: #F4E9D1;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .profile-header__btn {
+        background: #D3A34D;
+        color: #142D28;
+        padding: 10px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    /* СЕТКА */
+    .top-grid {
+        display: grid;
+        grid-template-columns: 928px 300px;
+        justify-content: space-between;
+        margin-bottom: 40px;
+    }
+
+    .left-content {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .breadcrumbs {
+        font-size: 12px;
+        font-weight: 500;
+        color: #80563d;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+    }
+
+    .page-title {
+        font-family: 'Bitter', serif;
+        font-size: 48px;
+        font-weight: 700;
+        color: #203d35;
+        margin: 0 0 10px 0;
+        line-height: 1.1;
+    }
+
+    .page-subtitle {
+        font-size: 16px;
+        color: #54614d;
+        margin-bottom: 30px;
+    }
+
+    .content-800 {
+        width: 800px;
+    }
+
+    .tabs {
+        display: flex;
+        gap: 30px;
+        border-bottom: 1px solid #C5B79A;
+        margin-bottom: 25px;
+        padding-bottom: 10px;
+    }
+
+    .tab {
+        font-size: 16px;
+        font-weight: 500;
+        color: #54614d;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .tab.active {
+            color: #203d35;
+            font-weight: 600;
+        }
+
+    .tab-badge {
+        background: #203d35;
+        color: #E8DCC1;
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 12px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #54614d;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #D1C4A8;
+            border-radius: 4px;
+            background: #F7EFE1;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            color: #203d35;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+            .form-group input:focus {
+                border-color: #80563d;
+            }
+
+    .form-row {
+        display: flex;
+        gap: 20px;
+    }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+    .form-actions {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-top: 20px;
+    }
+
+    .save-btn {
+        background: #203d35;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        height: 44px;
+    }
+
+    .save-hint {
+        font-family: 'Caveat', cursive;
+        font-size: 27px;
+        font-weight: 700;
+        color: #944b37;
+        transform: rotate(-3deg);
+        margin-bottom: 5px;
+    }
+
+    /* КАРТОЧКА */
+    .right-content {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .guest-card {
+        width: 424px;
+        height: 550px;
+        background-color: #203d35;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 30px;
+        box-sizing: border-box;
+        color: #e8dcc1;
+        text-align: center;
+    }
+
+    .guest-card__label {
+        font-size: 11px;
+        font-weight: 500;
+        color: #d3a34d;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+    }
+
+    .guest-card__title {
+        font-family: 'Bitter', serif;
+        font-size: 23px;
+        font-weight: 700;
+        color: #e8dcc1;
+        margin: 0 0 30px 0;
+        line-height: 1.2;
+    }
+
+    .guest-card__img {
+        max-width: 230px;
+        margin-bottom: 20px;
+    }
+
+    .guest-card__name {
+        font-size: 18px;
+        font-weight: 500;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+    }
+
+    .guest-card__status {
+        font-size: 12px;
+        color: #A3AFA3;
+        margin-bottom: 30px;
+    }
+
+    .guest-card__divider {
+        width: 360px;
+        height: 1px;
+        background-color: #6f8062;
+        margin-bottom: 30px;
+    }
+
+    .guest-card__stats {
+        font-size: 16px;
+        font-weight: 500;
+        color: #D3A34D;
+        margin-bottom: auto;
+    }
+
+    .guest-card__quote {
+        font-family: 'Caveat', cursive;
+        font-size: 26px;
+        font-weight: 700;
+        color: #e8dcc1;
+        margin: 0;
+        line-height: 1.1;
+    }
+
+    /* ИСТОРИЯ */
+    .main-divider {
+        width: 100%;
+        height: 1px;
+        background-color: #C5B79A;
+        margin: 0 0 40px 0;
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+        .history-header h2 {
+            font-family: 'Bitter', serif;
+            font-size: 28px;
+            color: #203d35;
+            margin: 0;
+        }
+
+    .new-booking-btn {
+        background: #944b37;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .history-table th {
+            text-align: left;
+            font-size: 10px;
+            color: #80563d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 15px;
+            border-bottom: 1px solid #C5B79A;
+            font-weight: 600;
+        }
+
+        .history-table td {
+            padding: 15px;
+            border-bottom: 1px solid #C5B79A;
+            vertical-align: middle;
+        }
+
+    .room-badge {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .room-num {
+        background: #203d35;
+        color: white;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 16px;
+    }
+
+    .room-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #203d35;
+        margin-bottom: 4px;
+    }
+
+    .room-code {
+        font-size: 11px;
+        color: #54614d;
+    }
+
+    .date-col {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: #203d35;
+    }
+
+    .nights-col {
+        font-size: 11px;
+        color: #54614d;
+    }
+
+    .price-col {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 4px;
+        color: #203d35;
+    }
+
+    .pay-type {
+        font-size: 11px;
+        color: #54614d;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        text-align: center;
+        width: 100px;
+    }
+
+    .status-upcoming {
+        background: #DDE4CF;
+        color: #213C32;
+    }
+
+    .status-done {
+        background: #C5B79A;
+        color: #203d35;
+    }
+
+    .details-link {
+        display: block;
+        font-size: 11px;
+        color: #80563d;
+        text-decoration: none;
+        margin-top: 5px;
+        text-align: center;
+    }
+
+    .history-note {
+        font-family: 'Caveat', cursive;
+        font-size: 24px;
+        color: #80563d;
+        margin-top: 20px;
+    }
+
+    .history-warning {
+        font-size: 11px;
+        color: #54614d;
+    }
+
+    /* ФУТЕР */
+    .custom-footer {
+        background-color: #142D28;
+        color: #e8dcc1;
+        padding: 30px 0 20px 0;
+        margin-top: 60px;
+    }
+
+    .footer-container {
+        max-width: 1312px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 40px;
+    }
+
+    .footer-col h4 {
+        font-family: 'Oswald', sans-serif;
+        font-size: 18px;
+        margin: 0 0 15px 0;
+        color: #e8dcc1;
+        font-weight: 700;
+    }
+
+    .footer-col p {
+        font-size: 16px;
+        color: #A3AFA3;
+        line-height: 1.5;
+        margin: 0 0 10px 0;
+    }
+
+    .footer-col b {
+        font-family: 'Caveat', cursive;
+        font-size: 26px;
+        color: #D3A34D;
+        margin-top: 15px;
+    }
+
+    .footer-col a {
+        display: block;
+        font-size: 16px;
+        color: #A3AFA3;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+        .footer-col a:hover {
+            color: #d3a34d;
+        }
+
+    .footer-bottom {
+        max-width: 1312px;
+        margin: 0 auto;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        padding-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #6f8062;
+    }
+
+    @@media (max-width: 1024px) {
+        .top-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .right-content {
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .guest-card {
+            width: 100%;
+            max-width: 424px;
+            height: auto;
+        }
+    }
+</style>
+
+<!-- ШАПКА -->
+<header class="profile-header">
+    <a href="/" class="profile-header__left">
+        <span class="profile-header__title">MYSTERY MOTEL</span>
+        <span class="profile-header__subtitle">Гравити Фолз, Орегон • с 1984 года</span>
+    </a>
+    <div class="profile-header__nav">
+        <a href="/rooms" class="profile-header__link">Номера</a>
+        <a href="/#about" class="profile-header__link">О мотеле</a>
+        <a href="/" class="profile-header__btn">Главный экран</a>
+    </div>
+</header>
+
+<div class="page-wrapper">
+    @if (ViewModel != null)
+    {
+        <div class="top-grid">
+            <!-- ЛЕВАЯ ЧАСТЬ -->
+            <div class="left-content">
+                <div class="breadcrumbs">АРХИВ MYSTERY MOTEL / ДЕЛО № @ViewModel.Guest.Id</div>
+                <h1 class="page-title">Личное дело гостя</h1>
+                <p class="page-subtitle">Добро пожаловать обратно. Ваши тайны в надежных руках.</p>
+
+                <div class="content-800">
+                    <div class="tabs">
+                        <div class="tab active">Личные данные</div>
+                        <div class="tab">Всего забронировано <span class="tab-badge">@ViewModel.TripsCount</span></div>
+                    </div>
+
+                    <!-- ИСПОЛЬЗУЕМ @bind:event="oninput" ДЛЯ МГНОВЕННОГО ОБНОВЛЕНИЯ -->
+                    <div class="form-group">
+                        <label>ФИО</label>
+                        <input type="text" @bind="ViewModel.Guest.FullName" @bind:event="oninput" />
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Номер телефона</label>
+                            <input type="tel" @bind="ViewModel.Guest.Phone" @bind:event="oninput" />
+                        </div>
+                        <div class="form-group">
+                            <label>Почта</label>
+                            <input type="email" @bind="ViewModel.Guest.Email" @bind:event="oninput" />
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <div class="form-group" style="margin-bottom:0; width: 300px;">
+                            <label>Пароль</label>
+                            <input type="password" @bind="ViewModel.Guest.Password" @bind:event="oninput" />
+                            <div style="font-size: 11px; color: #54614d; margin-top: 5px;">Длина пароля: 8 символов</div>
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; align-items:flex-end;">
+                            <button class="save-btn" @onclick="SaveProfile">Сохранить изменения</button>
+                            @if (IsSaved)
+                            {
+                                <span class="save-hint" style="margin-top:5px;">Проверенн. Почти.</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ПРАВАЯ ЧАСТЬ (Карточка) -->
+            <div class="right-content">
+                <div class="guest-card">
+                    <div class="guest-card__label">КАРТА ПОСТОЯННОГО ГОСТЯ</div>
+                    <h3 class="guest-card__title">Вы здесь не случайно.</h3>
+
+                    <img src="images/house-icon.png" alt="Домик" class="guest-card__img" />
+
+                    <div class="guest-card__name">
+                        @(string.IsNullOrWhiteSpace(ViewModel.Guest.FullName) ? "БЕЗЫМЯННЫЙ ГОСТЬ" : ViewModel.Guest.FullName.ToUpper())
+                    </div>
+                    <div class="guest-card__status">@ViewModel.GuestStatus</div>
+
+                    <div class="guest-card__divider"></div>
+
+                    <div class="guest-card__stats">
+                        @ViewModel.TripsCount поездки / @ViewModel.TotalNights ночей / ∞ тайн
+                    </div>
+
+                    <p class="guest-card__quote">«не кормите то, что живёт в лесу»</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ПОЛОСА-РАЗДЕЛИТЕЛЬ -->
+        <div class="main-divider"></div>
+
+        <!-- ИСТОРИЯ БРОНИРОВАНИЙ -->
+        <div class="history-container">
+            <div class="history-header">
+                <h2>История бронирований</h2>
+                <a href="/rooms" class="new-booking-btn">Забронировать номер</a>
+            </div>
+
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>НОМЕР БРОНИРОВАНИЯ</th>
+                        <th>ДАТЫ ПРОЖИВАНИЯ</th>
+                        <th>СТОИМОСТЬ</th>
+                        <th>СТАТУС</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!ViewModel.Bookings.Any())
+                    {
+                        <tr>
+                            <td colspan="4" style="text-align:center; padding: 30px; color: #756A5B;">
+                                У вас пока нет бронирований. Самое время начать приключение!
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in ViewModel.Bookings)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="room-badge">
+                                        <div class="room-num">@item.RoomNumber</div>
+                                        <div>
+                                            <div class="room-name">@item.RoomName</div>
+                                            <div class="room-code">Код: MM-0942-0@(item.RoomNumber)</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="date-col">@item.CheckInDate.ToString("dd — dd MMMM yyyy")</div>
+                                    <div class="nights-col">@item.Nights ночей</div>
+                                </td>
+                                <td>
+                                    <div class="price-col">@item.TotalPrice ₽</div>
+                                    <div class="pay-type">За всё проживание</div>
+                                </td>
+                                <td>
+                                    <div class="status-badge @(item.Status == "Предстоящее" ? "status-upcoming" : "status-done")">@item.Status</div>
+                                    <a href="#" class="details-link">Подробнее →</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+
+            <p class="history-note">Некоторые истории лучше остаются в журнале.</p>
+            <p class="history-warning">Вся сумма возвращается, если бронирование отменено за 48 часов.</p>
+        </div>
+    }
+</div>
+
+<!-- СВОЙ ФУТЕР -->
+<footer class="custom-footer">
+    <div class="footer-container">
+        <div class="footer-col">
+            <h4>MYSTERY MOTEL</h4>
+            <p>Место, где обычное заканчивается.</p>
+            <b>Оставьте здесь или забудьте навсегда.</b>
+        </div>
+        <div class="footer-col">
+            <h4>МОТЕЛЬ</h4>
+            <a href="/rooms">Номера и цены</a>
+            <a href="/#about">О нас</a>
+        </div>
+        <div class="footer-col">
+            <h4>НОВОСТИ ГОСТЯМ</h4>
+            <a href="#">Связаться с администратором</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 Mystery Motel. Все права защищены.</span>
+        <span>Политика конфиденциальности</span>
+    </div>
+</footer>
+
+@code {
+    // Используем ViewModel, который мы создали, для безопасной работы
+    private ProfileViewModel? ViewModel;
+    private bool IsSaved = false;
+
+    protected override void OnInitialized()
+    {
+        // Имитируем вход пользователя по Email
+        var testEmail = "alex.sosnovsky@example.com";
+        ViewModel = ProfileSvc.GetProfileData(testEmail);
+    }
+
+    private void SaveProfile()
+    {
+        if (ViewModel != null)
+        {
+            // 1. Сохраняем в JSON (файл guests.json)
+            ProfileSvc.SaveChanges(ViewModel);
+
+            // 2. Показываем плашку "Сохранено"
+            IsSaved = true;
+            InvokeAsync(async () =>
+            {
+                await Task.Delay(3000);
+                IsSaved = false;
+                StateHasChanged();
+            });
+        }
+    }
+}

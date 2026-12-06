@@ -1,0 +1,24 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mystery Motel</title>
+    <base href="/" />
+    <link rel="icon" type="image/jpg" href="/images/logotip1.jpg" />
+
+    <!-- Подключаем шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;600&family=Oswald:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Стандартный файл стилей Blazor (он всегда существует и не выдает 404) -->
+    <link rel="stylesheet" href="MysterHotel.styles.css" /> 
+
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

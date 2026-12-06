@@ -1,0 +1,138 @@
+﻿<footer class="mm-footer">
+    <div class="footer-inner">
+        <div class="footer-left">
+            <h2>Mystery Motel</h2>
+            <div class="footer-socials">
+                @* <!-- Замените ссылки на свои, а картинки положите в wwwroot/images/ --> *@
+                <a href="https://youtu.be/dQw4w9WgXcQ?si=rTG2VswHGATvXWqq" target="_blank"><img src="images/icon-vk.jpg" alt="VK" /></a>
+                <a href="https://youtu.be/dQw4w9WgXcQ?si=rTG2VswHGATvXWqq" target="_blank"><img src="images/icon-tg.jpg" alt="Telegram" /></a>
+                <a href="https://youtu.be/dQw4w9WgXcQ?si=rTG2VswHGATvXWqq" target="_blank"><img src="images/icon-inst.jpg" alt="Instagram" /></a>
+            </div>
+        </div>
+        
+        <div class="footer-cols">
+            <div class="footer-col">
+                <strong>Номера</strong>
+                <a href="#top">Стандартный</a>
+                <a href="/room/standard">Семейный</a>
+                <a href="/room/secret">Секретный</a>
+            </div>
+            <div class="footer-col">
+                <strong>Удобства</strong>
+                <a href="/#amenities">Завтрак</a>
+                <a href="/#amenities">Лобби</a>
+                <a href="/#amenities">Туры</a>
+            </div>
+            <div class="footer-col">
+                <strong>Контакты</strong>
+                @* <!-- Вызываем модальное окно для контактов --> *@
+                <a @onclick="() => showModal = true" style="cursor: pointer;">Телефон</a>
+                <a @onclick="() => showModal = true" style="cursor: pointer;">Email</a>
+                <a @onclick="() => showModal = true" style="cursor: pointer;">Telegram</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+@* <!-- МОДАЛЬНОЕ ОКНО (Появляется при клике на контакты) --> *@
+@if (showModal)
+{
+    <div class="modal-overlay" @onclick="() => showModal = false">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <span class="modal-close" @onclick="() => showModal = false">×</span>
+            <p style="margin-top: 0; margin-bottom: 20px;">С нами можно связаться через:</p>
+            <p style="margin-bottom: 10px;"><b>Телефон:</b> +7 (999) 123-45-67</p>
+            <p style="margin-bottom: 10px;"><b>Email:</b> mystery.motel@example.com</p>
+            <p style="margin-bottom: 0;"><b>Telegram:</b> mystery_motel</p>
+        </div>
+    </div>
+}
+
+<style>
+     /* ================= ФУТЕР (НИЖНИЙ БАННЕР) ================= */ 
+    .mm-footer { 
+        background: #FFF7E8; 
+        padding: 40px 0; 
+        border-top: 1px solid #E6D9C8; 
+        font-family: 'Inter', sans-serif;
+        color: #8B4513;
+    }
+    .footer-inner { 
+        max-width: 100%; 
+        margin: 0 auto; 
+        padding: 0 40px; /* Отступы по краям как у основного контента */
+        display: flex; 
+        justify-content: space-between; 
+    }
+    .footer-left h2 { 
+        font-size: 24px; 
+        font-weight: 600; 
+        margin: 0 0 15px 0; 
+    }
+    .footer-socials { 
+        display: flex; 
+        gap: 15px; 
+    }
+    /* Делаем иконки круглыми и аккуратными */
+    .footer-socials img { 
+        width: 24px; 
+        height: 24px; 
+        object-fit: contain;
+        cursor: pointer; 
+        transition: opacity 0.2s;
+    }
+    .footer-socials img:hover { opacity: 0.7; }
+    
+    .footer-cols { 
+        display: flex; 
+        gap: 80px; 
+        font-size: 14px; 
+    }
+    .footer-col { 
+        display: flex; 
+        flex-direction: column; 
+        gap: 10px; 
+    }
+    .footer-col strong { 
+        font-size: 16px; 
+        font-weight: 600; 
+        margin-bottom: 8px; 
+    }
+    .footer-col a { 
+        color: #756A5B; /* Цвет текста ссылок (чуть светлее) */
+        text-decoration: none; 
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    .footer-col a:hover { 
+        color: #8B4513; /* Темнеет при наведении */
+        text-decoration: underline; 
+    }
+
+    /* ================= МОДАЛЬНОЕ ОКНО ================= */
+    .modal-overlay { 
+        position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+        background: rgba(0,0,0,0.4); 
+        backdrop-filter: blur(5px); /* Размытие заднего фона */
+        display: flex; align-items: center; justify-content: center; 
+        z-index: 1000; 
+    }
+    .modal-content { 
+        background: #FFF7E8; 
+        padding: 40px; 
+        border-radius: 12px; 
+        position: relative; 
+        text-align: center; 
+        width: 400px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .modal-close { 
+        position: absolute; top: 15px; right: 20px; 
+        cursor: pointer; font-size: 28px; font-weight: bold; line-height: 1;
+        color: #8B4513;
+    }
+</style>
+
+@code {
+    private bool showModal = false;
+}

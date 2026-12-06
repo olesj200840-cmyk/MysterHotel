@@ -1,0 +1,463 @@
+﻿@rendermode InteractiveServer
+@page "/booking/{slug?}"
+@inject NavigationManager Nav
+
+<PageTitle>Оплата — Mystery Motel</PageTitle>
+
+<style>
+    /* ================= БАЗОВЫЕ СТИЛИ ================= */
+    body { background-color: #142D28 !important; margin: 0; font-family: 'Inter', sans-serif; color: #302A24; }
+    
+    .booking-header { background-color: #142D28; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+    .booking-header__left { display: flex; align-items: center; gap: 15px; color: #F4E9D1; font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .booking-header__right { display: flex; align-items: center; gap: 20px; }
+    .booking-header__btn { background: #D3A34D; color: #142D28; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+    .booking-wrapper { min-height: calc(100vh - 80px); display: flex; align-items: flex-start; justify-content: center; padding: 40px; }
+    .booking-modal { background: #FAF6EE; border-radius: 8px; width: 100%; max-width: 1250px; display: flex; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+
+    /* ================= ЛЕВАЯ ПАНЕЛЬ ================= */
+    .left-panel { background: #243F35; color: #F4E9D1; width: 340px; flex-shrink: 0; padding: 40px 30px; display: flex; flex-direction: column; }
+    
+    .booking-id-label { font-size: 11px; color: #D7B46B; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+    .left-panel h2 { font-family: 'Oswald', sans-serif; font-size: 34px; font-weight: 700; margin: 0 0 15px 0; line-height: 1.2; }
+    .left-panel .subtitle { font-size: 14px; color: #D4D8BF; margin: 0 0 30px 0; line-height: 1.4; }
+
+    .dates-label { font-size: 10px; font-weight: 600; color: #D7B46B; margin-bottom: 10px; text-transform: uppercase; }
+
+    /* КАЛЕНДАРЬ */
+    .calendar-box { background: #FAF6EE; color: #28372F; border-radius: 4px; padding: 15px; margin-bottom: 15px; user-select: none; }
+    .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-family: 'Oswald', sans-serif; font-size: 19px; font-weight: 700; }
+    .calendar-header button { background: none; border: none; cursor: pointer; font-size: 20px; color: #28372F; padding: 0 10px; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 13px; }
+    .calendar-day { padding: 8px 4px; border-radius: 4px; color: #28372F; }
+    .calendar-day.selected { background: #243F35; color: white; border-radius: 50%; font-weight: 600; }
+    .calendar-day.in-range { background: #DDE4CF; }
+    
+    .date-summary { display: flex; flex-direction: column; gap: 5px; margin-bottom: 5px; }
+    .date-summary .dates { font-size: 14px; font-weight: 600; }
+    .date-hint { font-size: 10px; color: #6A6D5B; margin-bottom: 30px; }
+
+    .divider { border-top: 1px solid rgba(255,255,255,0.1); margin: 20px 0; }
+    .house-illustration { text-align: center; margin-top: auto; }
+    .discount-text { font-family: 'Caveat', cursive; font-size: 24px; color: #D7B46B; margin: 10px 0; line-height: 1.1; }
+    .discount-label { font-size: 11px; font-weight: 600; color: #D7B46B; text-transform: uppercase; }
+    .discount-number { font-family: 'Oswald', sans-serif; font-size: 58px; font-weight: 700; color: #F4E9D1; line-height: 1; margin-top: 5px; }
+
+    /* ================= ПРАВАЯ ПАНЕЛЬ ================= */
+    .right-panel { padding: 40px; position: relative; flex-grow: 1; background: #FAF6EE; }
+    .close-btn { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; color: #302A24; }
+    .right-panel h3 { font-size: 24px; font-weight: 600; margin: 0 0 20px 0; font-family: 'Oswald', sans-serif; }
+    
+    /* ДАТЫ СВЕРХУ */
+    .top-dates { display: flex; gap: 30px; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #E6D9C8; }
+    .top-date-input { display: flex; flex-direction: column; }
+    .top-date-input label { font-size: 11px; color: #756A5B; margin-bottom: 5px; }
+    .top-date-input input { border: none; background: transparent; font-size: 16px; font-weight: 600; color: #302A24; outline: none; width: 130px; cursor: pointer; }
+    .top-date-input span { font-size: 16px; font-weight: 600; }
+
+    /* КАРТОЧКИ НОМЕРОВ */
+    .room-item { border: 1px solid #E6D9C8; border-radius: 8px; margin-bottom: 15px; background: #FAF6EE; }
+    
+    /* ВЕРХНЯЯ ЧАСТЬ КАРТОЧКИ (где кнопки) */
+    .room-item-top { display: flex; align-items: center; padding: 20px; justify-content: space-between; }
+    .room-title-area { display: flex; align-items: center; gap: 15px; flex-grow: 1; }
+    .room-number { background: #243F35; color: white; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: 700; font-size: 18px; }
+    .room-info h4 { margin: 0 0 4px 0; font-size: 18px; font-weight: 600; }
+    .room-info p { margin: 0; font-size: 12px; color: #756A5B; }
+
+    /* БЛОК УПРАВЛЕНИЯ НОЧАМИ (Минус, Сумма, Плюс, Крестик) */
+    .room-controls-wrapper { display: flex; align-items: center; gap: 15px; }
+    
+    .room-stepper { 
+        display: flex; align-items: center; gap: 10px; 
+        background: #FFF7E8; border: 1px solid #E6D9C8; 
+        border-radius: 8px; padding: 5px; 
+    }
+    .stepper-btn { 
+        background: none; border: none; cursor: pointer; font-size: 18px; 
+        width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; 
+        color: #302A24; border-radius: 4px;
+    }
+    .stepper-btn:hover:not(:disabled) { background: #E6D9C8; }
+    .stepper-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    
+    /* Окно с суммой между кнопками */
+    .stepper-value { 
+        font-size: 18px; font-weight: 700; min-width: 100px; text-align: center; 
+    }
+
+    .btn-delete { 
+        background: none; border: 1px solid #e0b4b4; border-radius: 8px; 
+        cursor: pointer; font-size: 18px; width: 40px; height: 40px; 
+        display: flex; align-items: center; justify-content: center; color: #a05252; 
+    }
+    .btn-delete:hover { background: #f5dada; }
+
+    /* НИЖНЯЯ ЧАСТЬ КАРТОЧКИ (цены) */
+    .room-item-bottom { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-top: 1px dashed #E6D9C8; }
+    .room-payment-details { display: flex; gap: 20px; font-size: 12px; color: #756A5B; }
+    .payment-tag { background: #DDE4CF; color: #213C32; padding: 4px 8px; border-radius: 4px; font-weight: 600; }
+    .room-total-price { font-size: 18px; font-weight: 600; text-align: right;}
+
+    /* ДОБАВЛЕНИЕ НОМЕРА */
+    .add-room-btn { width: 100%; padding: 15px; background: transparent; border: 1px dashed #213C32; color: #213C32; border-radius: 8px; cursor: pointer; font-weight: 600; margin-bottom: 20px; }
+    .add-room-btn:hover { background: #DDE4CF; }
+    .add-room-dropdown { width: 100%; padding: 15px; border: 1px solid #213C32; border-radius: 8px; margin-bottom: 10px; font-family: 'Inter', sans-serif; background: #FAF6EE; outline: none; }
+    .cancel-add-btn { width: 100%; padding: 10px; background: none; border: none; color: #8B4513; cursor: pointer; text-decoration: underline; margin-bottom: 20px;}
+
+    /* ОПЛАТА */
+    .payment-methods { display: flex; gap: 30px; margin-bottom: 20px; }
+    .payment-method { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+
+    /* ИТОГИ */
+    .totals-block { display: flex; background: #DDE4CF; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+    .total-col { flex: 1; padding: 20px; border-right: 1px solid #C0CDAE; display: flex; flex-direction: column; justify-content: center; }
+    .total-col:last-child { border-right: none; background: #243F35; color: #F4E9D1; }
+    .total-label { font-size: 11px; margin-bottom: 8px; opacity: 0.8; }
+    .total-value { font-size: 20px; font-weight: 700; }
+    
+    .pay-btn { width: 100%; background: #8B4513; color: white; border: none; padding: 20px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    
+    /* МОДАЛКИ */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+    .modal-box { background: #FAF6EE; padding: 30px; border-radius: 8px; text-align: center; max-width: 400px; width: 90%; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
+    .modal-actions button { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+
+    /* АДАПТИВНОСТЬ */
+    @@media (max-width: 1024px) {
+        .booking-modal { flex-direction: column; }
+        .left-panel { width: 100%; padding: 30px; }
+        .right-panel { padding: 30px; }
+        .top-dates { flex-direction: column; gap: 15px; }
+        .totals-block { flex-direction: column; }
+        .total-col { border-right: none; border-bottom: 1px solid #C0CDAE; }
+        .room-item-top { flex-direction: column; align-items: flex-start; gap: 15px; }
+        .room-controls-wrapper { width: 100%; justify-content: space-between; }
+        .room-item-bottom { flex-direction: column; align-items: flex-start; gap: 10px;}
+    }
+</style>
+
+<header class="booking-header">
+    <a href="/" class="booking-header__left"><span>Mystery Motel</span></a>
+    <div class="booking-header__right">
+        <a href="/profile" class="booking-header__btn">Личный кабинет</a>
+    </div>
+</header>
+
+<div class="booking-wrapper">
+    <div class="booking-modal">
+        
+        <!-- ЛЕВАЯ ПАНЕЛЬ -->
+        <div class="left-panel">
+            <div class="booking-id-label">ДЕЛО № @BookingId</div>
+            <h2>Ваше следующее приключение почти началось.</h2>
+            <p class="subtitle">Осталось закрепить за собой место среди тайн и сосен.</p>
+            
+            <div class="dates-label">ДАТЫ ВАШЕГО ПРИКЛЮЧЕНИЯ</div>
+            
+            <div class="calendar-box">
+                <div class="calendar-header">
+                    <button @onclick="PrevMonth" type="button">&lt;</button>
+                    <span>@currentMonth.ToString("MMMM yyyy")</span>
+                    <button @onclick="NextMonth" type="button">&gt;</button>
+                </div>
+                <div class="calendar-grid">
+                    @for (int i = 0; i < firstDayOfMonth; i++) { <div class="calendar-day empty"></div> }
+                    @for (int day = 1; day <= daysInMonth; day++)
+                    {
+                        var date = new DateTime(currentMonth.Year, currentMonth.Month, day);
+                        <div class="calendar-day @GetDayClass(date)">@day</div>
+                    }
+                </div>
+            </div>
+
+            <div class="date-summary">
+                <div class="dates">@CheckInDate.ToString("dd MMM") → @CheckOutDate.ToString("dd MMM")</div>
+                <div class="nights">@NightsCount @GetNightWord(NightsCount)</div>
+            </div>
+            <div class="date-hint">Выберите день заезда и день выезда</div>
+
+            <div class="divider"></div>
+            <div class="house-illustration">
+                <p class="discount-text">Здесь все немного странно.<br/>Кроме условия оплаты</p>
+                <div class="discount-label">Половина сейчас</div>
+                <div class="discount-number">50%</div>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ -->
+        <div class="right-panel">
+            <button class="close-btn" @onclick="CloseBooking">×</button>
+            <h3>Закрепим за вами номера</h3>
+            <p style="font-size:12px; color:#756A5B; margin-top:-10px; margin-bottom:20px;">Выберите даты и сумму за каждый номер. Предоплата — ровно 50%</p>
+            
+            <!-- ДАТЫ СВЕРХУ (Синхронизируют календарь) -->
+            <div class="top-dates">
+                <div class="top-date-input">
+                    <label>Заезд</label>
+                    <input type="date" @bind="CheckInDate" @bind:after="UpdateDatesFromTop" />
+                </div>
+                <div class="top-date-input">
+                    <label>Выезд</label>
+                    <input type="date" @bind="CheckOutDate" @bind:after="UpdateDatesFromTop" />
+                </div>
+                <div class="top-date-input">
+                    <label>Длительность</label>
+                    <span>@NightsCount @GetNightWord(NightsCount)</span>
+                </div>
+            </div>
+
+            <!-- СПИСОК НОМЕРОВ -->
+            @foreach (var booking in SelectedRooms)
+            {
+                <div class="room-item" @key="booking.Room.Id">
+                    <!-- Верхняя часть: Инфо и Управление -->
+                    <div class="room-item-top">
+                        <div class="room-title-area">
+                            <div class="room-number">@booking.Room.RoomNumber</div>
+                            <div class="room-info">
+                                <h4>@booking.Room.Title</h4>
+                                <p>@booking.Room.Description</p>
+                            </div>
+                        </div>
+                        
+                        <div class="room-controls-wrapper">
+                            <!-- Блок изменения ночей и суммы -->
+                            <div class="room-stepper">
+                                <button class="stepper-btn" @onclick="() => DecreaseNights(booking)" disabled="@(booking.Nights <= 1)" type="button">-</button>
+                                <div class="stepper-value">@(booking.Room.PricePerNight * booking.Nights) ₽</div>
+                                <button class="stepper-btn" @onclick="() => IncreaseNights(booking)" type="button">+</button>
+                            </div>
+                            
+                            <button class="btn-delete" @onclick="() => AskToDelete(booking)" title="Удалить">×</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Нижняя часть: Детали оплаты -->
+                    <div class="room-item-bottom">
+                        <div class="room-payment-details">
+                            <span class="payment-tag">50% Предоплата</span>
+                            <span>При заселении: @booking.Room.ArrivalFee ₽</span>
+                        </div>
+                        <div class="room-total-price">
+                            @(booking.Room.PricePerNight * booking.Nights) ₽
+                            <div style="font-size: 11px; color: #756A5B; font-weight: normal;">за @booking.Nights @GetNightWord(booking.Nights)</div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- ДОБАВЛЕНИЕ НОМЕРА -->
+            @if (AvailableRooms.Count > 0)
+            {
+                @if (ShowAddDropdown)
+                {
+                    <select class="add-room-dropdown" @onchange="AddRoomFromDropdown">
+                        <option value="">-- Выберите номер --</option>
+                        @foreach (var room in AvailableRooms)
+                        {
+                            <option value="@room.Id">@room.Title (@room.PricePerNight ₽/ночь)</option>
+                        }
+                    </select>
+                    <button class="cancel-add-btn" @onclick="() => ShowAddDropdown = false" type="button">Отмена</button>
+                }
+                else
+                {
+                    <button class="add-room-btn" @onclick="() => ShowAddDropdown = true" type="button">+ Желаете выбрать дополнительный номер?</button>
+                }
+            }
+
+            <div style="font-size:12px; color:#756A5B; margin-bottom:10px;">Способ оплаты</div>
+            <div class="payment-methods">
+                <label class="payment-method"><input type="radio" name="pay" checked /> Банковская карта</label>
+                <label class="payment-method"><input type="radio" name="pay" /> СБП</label>
+            </div>
+
+            <div class="totals-block">
+                <div class="total-col">
+                    <div class="total-label">Всего за проживание</div>
+                    <div class="total-value">@TotalAccommodationCost ₽</div>
+                </div>
+                <div class="total-col">
+                    <div class="total-label">При заселении</div>
+                    <div class="total-value">@ArrivalFeeAmount ₽</div>
+                </div>
+                <div class="total-col">
+                    <div class="total-label">К оплате сейчас (50%)</div>
+                    <div class="total-value">@PayNowAmount ₽</div>
+                </div>
+            </div>
+
+            <button class="pay-btn" @onclick="GoToPayment" type="button">
+                <span>Внести предоплату — @PayNowAmount ₽</span>
+                <span>→</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (RoomToDelete != null)
+{
+    <div class="modal-overlay">
+        <div class="modal-box">
+            <h3>Удалить номер?</h3>
+            <p>Вы уверены, что хотите убрать номер «@RoomToDelete.Room.Title» из брони?</p>
+            <div class="modal-actions">
+                <button style="background: #ddd;" @onclick="() => RoomToDelete = null" type="button">Нет</button>
+                <button style="background: #8B4513; color: white;" @onclick="ConfirmDelete" type="button">Да</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    public class RoomModel
+    {
+        public string Id { get; set; } = "";
+        public string RoomNumber { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Description { get; set; } = "";
+        public int PricePerNight { get; set; }
+        public int ArrivalFee { get; set; }
+    }
+
+    public class BookingItem
+    {
+        public RoomModel Room { get; set; } = new();
+        public int Nights { get; set; }
+    }
+
+    [Parameter] public string slug { get; set; } = "standard";
+
+    private string BookingId = "0618"; 
+
+    private List<RoomModel> AllRooms = new()
+    {
+        new() { Id = "standard", RoomNumber = "01", Title = "Стандартный номер", Description = "2 гостя • Wi-Fi • вид на лес", PricePerNight = 6250, ArrivalFee = 1000 },
+        new() { Id = "family", RoomNumber = "02", Title = "Семейный номер", Description = "4 гостя • Wi-Fi • камин", PricePerNight = 9000, ArrivalFee = 2000 },
+        new() { Id = "secret", RoomNumber = "03", Title = "Секретный люкс", Description = "2 гостя • Камин и сейф", PricePerNight = 12000, ArrivalFee = 4000 }
+    };
+
+    private List<BookingItem> SelectedRooms = new();
+    private List<RoomModel> AvailableRooms => AllRooms.Where(r => !SelectedRooms.Any(sr => sr.Room.Id == r.Id)).ToList();
+
+    private bool ShowAddDropdown = false;
+    private BookingItem? RoomToDelete = null;
+
+    private DateTime CheckInDate = DateTime.Today;
+    private DateTime CheckOutDate = DateTime.Today.AddDays(1);
+    private DateTime currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+    // Вычисляем ночи. Если вдруг даты стали одинаковыми, принудительно ставим 1.
+    private int NightsCount => (CheckOutDate.Date - CheckInDate.Date).Days > 0 ? (CheckOutDate.Date - CheckInDate.Date).Days : 1;
+    
+    private int daysInMonth => DateTime.DaysInMonth(currentMonth.Year, currentMonth.Month);
+    private int firstDayOfMonth => (int)new DateTime(currentMonth.Year, currentMonth.Month, 1).DayOfWeek;
+
+    protected override void OnInitialized()
+    {
+        BookingId = new Random().Next(1000, 9999).ToString();
+        var roomToBook = AllRooms.FirstOrDefault(r => r.Id == slug) ?? AllRooms[0];
+        SelectedRooms.Add(new BookingItem { Room = roomToBook, Nights = NightsCount });
+    }
+
+    private void PrevMonth() => currentMonth = currentMonth.AddMonths(-1);
+    private void NextMonth() => currentMonth = currentMonth.AddMonths(1);
+
+    private string GetDayClass(DateTime date)
+    {
+        if (date.Date == CheckInDate.Date || date.Date == CheckOutDate.Date) return "selected";
+        if (date.Date > CheckInDate.Date && date.Date < CheckOutDate.Date) return "in-range";
+        return "";
+    }
+
+    // Обновление дат через верхние инпуты
+    private void UpdateDatesFromTop()
+    {
+        if (CheckInDate.Date < DateTime.Today) CheckInDate = DateTime.Today;
+        if (CheckOutDate.Date <= CheckInDate.Date) CheckOutDate = CheckInDate.Date.AddDays(1);
+        
+        // Принудительно обновляем ночи во всех карточках
+        foreach (var item in SelectedRooms)
+        {
+            item.Nights = NightsCount;
+        }
+        
+        currentMonth = new DateTime(CheckInDate.Year, CheckInDate.Month, 1);
+        
+        // ВАЖНО: Заставляем интерфейс перерисоваться
+        StateHasChanged();
+    }
+
+    private void AddRoomFromDropdown(ChangeEventArgs e)
+    {
+        string selectedId = e.Value?.ToString() ?? "";
+        if (!string.IsNullOrEmpty(selectedId))
+        {
+            var room = AllRooms.First(r => r.Id == selectedId);
+            SelectedRooms.Add(new BookingItem { Room = room, Nights = NightsCount });
+        }
+        ShowAddDropdown = false;
+        StateHasChanged();
+    }
+
+    // Нажатие на ПЛЮС
+    private void IncreaseNights(BookingItem item)
+    {
+        item.Nights++;
+        
+        // Если номер один в корзине, то сдвигаем глобальную дату выезда
+        if (SelectedRooms.Count == 1) 
+        {
+            CheckOutDate = CheckInDate.AddDays(item.Nights);
+        }
+        
+        // ВАЖНО: Заставляем интерфейс перерисоваться
+        StateHasChanged();
+    }
+
+    // Нажатие на МИНУС
+    private void DecreaseNights(BookingItem item)
+    {
+        if (item.Nights > 1)
+        {
+            item.Nights--;
+            if (SelectedRooms.Count == 1) 
+            {
+                CheckOutDate = CheckInDate.AddDays(item.Nights);
+            }
+            
+            // ВАЖНО: Заставляем интерфейс перерисоваться
+            StateHasChanged();
+        }
+    }
+
+    private void AskToDelete(BookingItem item) => RoomToDelete = item;
+    private void ConfirmDelete()
+    {
+        if (RoomToDelete != null)
+        {
+            SelectedRooms.Remove(RoomToDelete);
+            RoomToDelete = null;
+            if (SelectedRooms.Count == 0) Nav.NavigateTo("/rooms");
+            StateHasChanged();
+        }
+    }
+
+    private int TotalAccommodationCost => SelectedRooms.Sum(r => r.Room.PricePerNight * r.Nights);
+    private int PrepaymentAmount => TotalAccommodationCost / 2;
+    private int ArrivalFeeAmount => SelectedRooms.Sum(r => r.Room.ArrivalFee);
+    private int PayNowAmount => PrepaymentAmount + ArrivalFeeAmount;
+
+    private void CloseBooking() => Nav.NavigateTo("/rooms");
+    private void GoToPayment() => Nav.NavigateTo("/payment");
+
+    private string GetNightWord(int count)
+    {
+        if (count % 10 == 1 && count % 100 != 11) return "ночь";
+        if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) return "ночи";
+        return "ночей";
+    }
+}

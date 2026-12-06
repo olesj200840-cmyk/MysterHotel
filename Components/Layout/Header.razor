@@ -1,0 +1,84 @@
+﻿
+<header class="mm-header">
+    <div class="mm-header__inner">
+        <a class="mm-logo" href="/" style="display: flex; align-items: center; gap: 12px;">
+            <img src="images/logotip1.jpg" alt="Логотип" style="height: 80px; width: auto; object-fit: contain;" />
+            <span style="font-family: 'Inter', sans-serif; font-size: 26px; font-weight: 700; color: #8B4513;">MYSTERY MOTEL</span>
+        </a>
+
+        <nav class="mm-nav">
+            <a class="mm-nav__link" href="#rooms">Номера</a>
+            <a class="mm-nav__link" href="#amenities">Удобства</a>
+            <a class="mm-nav__link" href="#reviews">Отзывы</a>
+        </nav>
+
+        <div class="mm-header-actions">
+            <a href="/profile" class="mm-btn mm-btn--gold">Личный кабинет</a>
+            <a href="/rooms" class="mm-btn mm-btn--black">Бронировать</a>
+        </div>
+    </div>
+</header>
+
+<style>
+    .mm-header {
+        background: #FFF7E8;
+        border-bottom: 2px solid #E6D9C8;
+        padding: 15px 40px;
+    }
+
+    .mm-header__inner {
+        max-width: 100%;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+    }
+
+    .mm-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+    }
+
+    .mm-logo__title {
+        font-family: 'Inter', sans-serif;
+        font-size: 26px;
+        font-weight: 700;
+        color: #8B4513;
+    }
+
+    .mm-nav {
+        display: flex;
+        gap: 24px;
+        margin-left: auto;
+        margin-right: 40px;
+    }
+
+    .mm-nav__link {
+        font-family: 'Inter', sans-serif;
+        font-size: 16px;
+        font-weight: 500;
+        color: #8B4513;
+        text-decoration: none;
+    }
+
+    .mm-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 8px; font-weight: 500; font-size: 16px; cursor: pointer;
+        border: none; text-decoration: none; font-family: 'Inter', sans-serif;
+    }
+
+    .mm-btn--gold {
+        background: #D3A34D;
+        color: #203D35;
+        padding: 14px 20px;
+    }
+
+    .mm-btn--black {
+        background: #000000;
+        color: #FFFFFF;
+        padding: 14px 32px;
+    }
+</style>
