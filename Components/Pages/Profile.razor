@@ -6,6 +6,7 @@
 <PageTitle>Личный кабинет — Mystery Motel</PageTitle>
 
 <style>
+    /* ================= ШРИФТЫ И БАЗОВЫЕ СТИЛИ ================= */
     @@import url('https://fonts.googleapis.com/css2?family=Bitter:wght@700&family=Caveat:wght@700&family=Inter:wght@400;500;600&family=Oswald:wght@700&display=swap');
 
     body {
@@ -21,7 +22,7 @@
         padding: 40px 0;
     }
 
-    /* ШАПКА */
+    /* ================= ШАПКА ================= */
     .profile-header {
         background-color: #142D28;
         padding: 20px 40px;
@@ -64,17 +65,7 @@
         font-size: 14px;
     }
 
-    .profile-header__btn {
-        background: #D3A34D;
-        color: #142D28;
-        padding: 10px 20px;
-        border-radius: 4px;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 14px;
-    }
-
-    /* СЕТКА */
+    /* ================= ВЕРХНЯЯ СЕТКА (ФОРМА И КАРТОЧКА) ================= */
     .top-grid {
         display: grid;
         grid-template-columns: 928px 300px;
@@ -116,6 +107,7 @@
         width: 800px;
     }
 
+    /* ================= ТАБЫ И ФОРМА ================= */
     .tabs {
         display: flex;
         gap: 30px;
@@ -212,7 +204,7 @@
         margin-bottom: 5px;
     }
 
-    /* КАРТОЧКА */
+    /* ================= КАРТОЧКА ПОСТОЯННОГО ГОСТЯ ================= */
     .right-content {
         width: 100%;
         display: flex;
@@ -292,7 +284,7 @@
         line-height: 1.1;
     }
 
-    /* ИСТОРИЯ */
+    /* ================= ИСТОРИЯ БРОНИРОВАНИЙ (ТАБЛИЦА) ================= */
     .main-divider {
         width: 100%;
         height: 1px;
@@ -348,6 +340,7 @@
             vertical-align: middle;
         }
 
+    /* Элементы внутри таблицы */
     .room-badge {
         display: flex;
         align-items: center;
@@ -424,15 +417,6 @@
         color: #203d35;
     }
 
-    .details-link {
-        display: block;
-        font-size: 11px;
-        color: #80563d;
-        text-decoration: none;
-        margin-top: 5px;
-        text-align: center;
-    }
-
     .history-note {
         font-family: 'Caveat', cursive;
         font-size: 24px;
@@ -445,7 +429,7 @@
         color: #54614d;
     }
 
-    /* ФУТЕР */
+    /* ================= ПОДВАЛ (FOOTER) ================= */
     .custom-footer {
         background-color: #142D28;
         color: #e8dcc1;
@@ -482,6 +466,7 @@
         font-size: 26px;
         color: #D3A34D;
         margin-top: 15px;
+        display: block;
     }
 
     .footer-col a {
@@ -507,6 +492,7 @@
         color: #6f8062;
     }
 
+    /* ================= АДАПТИВНОСТЬ ================= */
     @@media (max-width: 1024px) {
         .top-grid {
             grid-template-columns: 1fr;
@@ -525,7 +511,7 @@
     }
 </style>
 
-<!-- ШАПКА -->
+<!-- ================= ШАПКА ================= -->
 <header class="profile-header">
     <a href="/" class="profile-header__left">
         <span class="profile-header__title">MYSTERY MOTEL</span>
@@ -534,15 +520,15 @@
     <div class="profile-header__nav">
         <a href="/rooms" class="profile-header__link">Номера</a>
         <a href="/#about" class="profile-header__link">О мотеле</a>
-        <a href="/" class="profile-header__btn">Главный экран</a>
     </div>
 </header>
 
 <div class="page-wrapper">
     @if (ViewModel != null)
     {
+        <!-- ================= ВЕРХНЯЯ ЧАСТЬ (ДАННЫЕ И КАРТОЧКА) ================= -->
         <div class="top-grid">
-            <!-- ЛЕВАЯ ЧАСТЬ -->
+            <!-- Левая часть: Форма -->
             <div class="left-content">
                 <div class="breadcrumbs">АРХИВ MYSTERY MOTEL / ДЕЛО № @ViewModel.Guest.Id</div>
                 <h1 class="page-title">Личное дело гостя</h1>
@@ -554,7 +540,6 @@
                         <div class="tab">Всего забронировано <span class="tab-badge">@ViewModel.TripsCount</span></div>
                     </div>
 
-                    <!-- ИСПОЛЬЗУЕМ @bind:event="oninput" ДЛЯ МГНОВЕННОГО ОБНОВЛЕНИЯ -->
                     <div class="form-group">
                         <label>ФИО</label>
                         <input type="text" @bind="ViewModel.Guest.FullName" @bind:event="oninput" />
@@ -582,14 +567,14 @@
                             <button class="save-btn" @onclick="SaveProfile">Сохранить изменения</button>
                             @if (IsSaved)
                             {
-                                <span class="save-hint" style="margin-top:5px;">Проверенн. Почти.</span>
+                                <span class="save-hint" style="margin-top:5px;">Проверено. Почти.</span>
                             }
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ПРАВАЯ ЧАСТЬ (Карточка) -->
+            <!-- Правая часть: Карточка гостя -->
             <div class="right-content">
                 <div class="guest-card">
                     <div class="guest-card__label">КАРТА ПОСТОЯННОГО ГОСТЯ</div>
@@ -613,10 +598,9 @@
             </div>
         </div>
 
-        <!-- ПОЛОСА-РАЗДЕЛИТЕЛЬ -->
         <div class="main-divider"></div>
 
-        <!-- ИСТОРИЯ БРОНИРОВАНИЙ -->
+        <!-- ================= ИСТОРИЯ БРОНИРОВАНИЙ ================= -->
         <div class="history-container">
             <div class="history-header">
                 <h2>История бронирований</h2>
@@ -656,8 +640,8 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <div class="date-col">@item.CheckInDate.ToString("dd — dd MMMM yyyy")</div>
-                                    <div class="nights-col">@item.Nights ночей</div>
+                                    <div class="date-col">@item.CheckInDate.ToString("dd MMMM") — @item.CheckOutDate.ToString("dd MMMM yyyy")</div>
+                                    <div class="nights-col">@item.Nights ночей • @item.GuestsInfo</div>
                                 </td>
                                 <td>
                                     <div class="price-col">@item.TotalPrice ₽</div>
@@ -665,7 +649,6 @@
                                 </td>
                                 <td>
                                     <div class="status-badge @(item.Status == "Предстоящее" ? "status-upcoming" : "status-done")">@item.Status</div>
-                                    <a href="#" class="details-link">Подробнее →</a>
                                 </td>
                             </tr>
                         }
@@ -679,7 +662,7 @@
     }
 </div>
 
-<!-- СВОЙ ФУТЕР -->
+<!-- ================= ПОДВАЛ ================= -->
 <footer class="custom-footer">
     <div class="footer-container">
         <div class="footer-col">
@@ -704,25 +687,27 @@
 </footer>
 
 @code {
-    // Используем ViewModel, который мы создали, для безопасной работы
+    // ================= ПЕРЕМЕННЫЕ =================
     private ProfileViewModel? ViewModel;
     private bool IsSaved = false;
 
+    // ================= ЛОГИКА ЗАГРУЗКИ =================
     protected override void OnInitialized()
     {
-        // Имитируем вход пользователя по Email
+        // Имитация авторизации по Email
         var testEmail = "alex.sosnovsky@example.com";
         ViewModel = ProfileSvc.GetProfileData(testEmail);
     }
 
+    // ================= СОХРАНЕНИЕ ПРОФИЛЯ =================
     private void SaveProfile()
     {
         if (ViewModel != null)
         {
-            // 1. Сохраняем в JSON (файл guests.json)
+            // Запись данных в JSON через сервис
             ProfileSvc.SaveChanges(ViewModel);
 
-            // 2. Показываем плашку "Сохранено"
+            // Визуальное подтверждение сохранения
             IsSaved = true;
             InvokeAsync(async () =>
             {

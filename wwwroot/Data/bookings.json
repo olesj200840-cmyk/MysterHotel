@@ -1,3 +1,28 @@
 [
-
+  {
+    "Id": 1,
+    "GuestEmail": "alex.sosnovsky@example.com",
+    "RoomName": "\u0421\u0435\u043C\u0435\u0439\u043D\u044B\u0439 \u043D\u043E\u043C\u0435\u0440",
+    "RoomNumber": 2,
+    "CheckInDate": "2026-12-09T00:00:00+03:00",
+    "CheckOutDate": "2026-12-10T00:00:00+03:00",
+    "Nights": 1,
+    "TotalPrice": 9000,
+    "GuestsInfo": "1 \u0432\u0437\u0440\u043E\u0441\u043B\u044B\u0439",
+    "Status": "\u041F\u0440\u0435\u0434\u0441\u0442\u043E\u044F\u0449\u0435\u0435",
+    "BookingCode": "4651"
+  },
+  {
+    "Id": 2,
+    "GuestEmail": "alex.sosnovsky@example.com",
+    "RoomName": "\u0421\u0435\u043C\u0435\u0439\u043D\u044B\u0439 \u043D\u043E\u043C\u0435\u0440",
+    "RoomNumber": 2,
+    "CheckInDate": "2026-12-10T00:00:00+03:00",
+    "CheckOutDate": "2026-12-15T00:00:00+03:00",
+    "Nights": 5,
+    "TotalPrice": 45000,
+    "GuestsInfo": "1 \u0432\u0437\u0440\u043E\u0441\u043B\u044B\u0439",
+    "Status": "\u041F\u0440\u0435\u0434\u0441\u0442\u043E\u044F\u0449\u0435\u0435",
+    "BookingCode": "4807"
+  }
 ]

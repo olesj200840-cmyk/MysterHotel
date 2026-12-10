@@ -1,0 +1,390 @@
+﻿@page "/payment"
+@inject NavigationManager Nav
+
+<PageTitle>Оплата — Mystery Motel</PageTitle>
+
+<style>
+    /* ================= БАЗОВЫЕ СТИЛИ ================= */
+    body {
+        background-color: #E8DCC1;
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+    }
+
+    .payment-card {
+        background: #FAF6EE;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        width: 100%;
+        max-width: 450px;
+        text-align: center;
+    }
+
+        .payment-card h2 {
+            font-family: 'Oswald', sans-serif;
+            color: #142D28;
+            margin-top: 0;
+        }
+
+    /* ================= ПЕРЕКЛЮЧАТЕЛЬ СПОСОБОВ ОПЛАТЫ ================= */
+    .payment-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 25px;
+        background: #EAE0D0;
+        padding: 5px;
+        border-radius: 8px;
+    }
+
+    .payment-tab {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        background: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        color: #756A5B;
+        transition: all 0.2s;
+    }
+
+        .payment-tab.active {
+            background: #FAF6EE;
+            color: #142D28;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+    /* ================= ФОРМА КАРТЫ ================= */
+    .form-group {
+        margin-bottom: 15px;
+        text-align: left;
+    }
+
+        .form-group label {
+            font-size: 12px;
+            color: #756A5B;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #DCCDB9;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+            .form-group input:focus {
+                border-color: #8B4513;
+            }
+
+    .pay-btn {
+        width: 100%;
+        background: #8B4513;
+        color: white;
+        border: none;
+        padding: 18px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: background 0.2s;
+    }
+
+        .pay-btn:hover:not(:disabled) {
+            background: #6b350e;
+        }
+
+        .pay-btn:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+    /* ================= БЛОК СБП (QR-КОД) ================= */
+    .qr-container {
+        text-align: center;
+        margin: 20px 0;
+    }
+
+        .qr-container img {
+            max-width: 200px;
+            border-radius: 8px;
+            border: 4px solid #142D28;
+            padding: 5px;
+            background: white;
+        }
+
+    .timer {
+        font-family: 'Oswald', sans-serif;
+        font-size: 28px;
+        color: #8B4513;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+
+    /* ================= АНИМАЦИЯ УСПЕХА ================= */
+    .success-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #FAF6EE;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .success-icon {
+        font-size: 70px;
+        color: #28a745;
+        margin-bottom: 20px;
+        animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .success-text {
+        font-family: 'Oswald', sans-serif;
+        font-size: 32px;
+        color: #142D28;
+        margin: 0;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes pop {
+        0% {
+            transform: scale(0);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+</style>
+
+@if (!IsSuccess)
+{
+    <div class="payment-card">
+        <h2>Безопасная оплата</h2>
+        <p style="color: #756A5B; font-size: 14px; margin-bottom: 20px;">Дело №: @BookingCode | Сумма: @Amount ₽</p>
+
+        <!-- Переключатель вкладок -->
+        <div class="payment-tabs">
+            <button class="payment-tab @(PaymentMethod == "card" ? "active" : "")" @onclick="SwitchToCard">Картой</button>
+            <button class="payment-tab @(PaymentMethod == "sbp" ? "active" : "")" @onclick="SwitchToSbp">СБП</button>
+        </div>
+
+        @if (PaymentMethod == "card")
+        {
+            <!-- ================= ФОРМА КАРТЫ ================= -->
+            <div class="form-group">
+                <label>Номер банковской карты</label>
+                <input type="text" placeholder="0000 0000 0000 0000"
+                       value="@CardNumber"
+                       @oninput="FormatCardNumber" maxlength="19" />
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex: 1;">
+                    <label>Срок действия</label>
+                    <input type="text" placeholder="ММ/ГГ" value="@ExpiryDate" @oninput="FormatExpiryDate" maxlength="5" />
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label>CVC</label>
+                    <input type="password" placeholder="***" value="@CvcCode" @oninput="FormatCvc" maxlength="3" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Имя владельца</label>
+                <input type="text" placeholder="IVAN IVANOV" value="@CardHolder" @oninput="(e) => CardHolder = e.Value?.ToString()?.ToUpper()" />
+            </div>
+
+            <button class="pay-btn" @onclick="ProcessCardPayment" disabled="@IsProcessing">
+                @(IsProcessing ? "Обработка..." : $"Оплатить {Amount} ₽")
+            </button>
+        }
+        else
+        {
+            <!-- ================= БЛОК СБП ================= -->
+            <div class="qr-container">
+                <img src="images/qr-code.png" alt="QR Код для оплаты" />
+                <p style="font-size: 14px; color: #756A5B;">Отсканируйте QR-код в приложении банка</p>
+
+                @if (TimerSeconds > 0)
+                {
+                    <div class="timer">Осталось: @TimerSeconds сек.</div>
+                }
+                else
+                {
+                    <div class="timer" style="color: #28a745;">Ожидание оплаты...</div>
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (IsSuccess)
+{
+    <div class="success-overlay">
+        <div class="success-icon">✔</div>
+        <h2 class="success-text">Оплата прошла успешно!</h2>
+        <p style="color: #756A5B; margin-top: 10px;">Перенаправляем в личный кабинет...</p>
+    </div>
+}
+
+@code {
+    // ================= ПАРАМЕТРЫ ИЗ ССЫЛКИ =================
+    [SupplyParameterFromQuery] public string? code { get; set; }
+    [SupplyParameterFromQuery] public string? sum { get; set; }
+    [SupplyParameterFromQuery] public string? method { get; set; }
+
+    private string BookingCode => code ?? "0000";
+    private string Amount => sum ?? "0";
+
+    // ================= СОСТОЯНИЕ =================
+    private string PaymentMethod = "card";
+    private bool IsSuccess = false;
+    private bool IsProcessing = false;
+
+    // Переменные для карты
+    private string CardNumber = "";
+    private string ExpiryDate = "";
+    private string CvcCode = "";
+    private string CardHolder = "";
+
+    // Переменные для СБП
+    private int TimerSeconds = 15;
+    private System.Threading.Timer? _timer;
+
+    // ================= ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК =================
+    private void SwitchToCard()
+    {
+        PaymentMethod = "card";
+        StopTimer(); // Останавливаем таймер, чтобы оплата не прошла случайно
+    }
+
+    private void SwitchToSbp()
+    {
+        PaymentMethod = "sbp";
+        StartTimer(); // Запускаем таймер только при переходе на СБП
+    }
+
+    // ================= ЛОГИКА ТАЙМЕРА СБП =================
+    private void StartTimer()
+    {
+        StopTimer(); // Сбрасываем старый таймер
+        TimerSeconds = 15; // Сбрасываем время
+
+        _timer = new System.Threading.Timer(_ =>
+                {
+                    InvokeAsync(() =>
+                    {
+                        if (TimerSeconds > 0)
+                        {
+                            TimerSeconds--;
+                            StateHasChanged();
+                        }
+                        else
+                        {
+                            _timer?.Dispose();
+                            IsSuccess = true;
+                            StateHasChanged();
+
+                            // Через 3 секунды перекидываем в профиль
+                            _ = Task.Delay(3000).ContinueWith(_ => InvokeAsync(() => Nav.NavigateTo("/profile")));
+                        }
+                    });
+                }, null, 1000, 1000);
+    }
+
+    private void StopTimer()
+    {
+        _timer?.Dispose();
+        _timer = null;
+    }
+
+    // ================= ЛОГИКА КАРТЫ =================
+    private void FormatCardNumber(ChangeEventArgs e)
+    {
+        var raw = e.Value?.ToString()?.Replace(" ", "") ?? "";
+        raw = new string(raw.Where(char.IsDigit).ToArray());
+        if (raw.Length > 16) raw = raw.Substring(0, 16);
+
+        var formatted = "";
+        for (int i = 0; i < raw.Length; i++)
+        {
+            if (i > 0 && i % 4 == 0) formatted += " ";
+            formatted += raw[i];
+        }
+        CardNumber = formatted;
+    }
+
+    private void FormatExpiryDate(ChangeEventArgs e)
+    {
+        var raw = e.Value?.ToString()?.Replace("/", "") ?? "";
+        raw = new string(raw.Where(char.IsDigit).ToArray());
+        if (raw.Length > 4) raw = raw.Substring(0, 4);
+
+        if (raw.Length >= 2) ExpiryDate = raw.Substring(0, 2) + "/" + raw.Substring(2);
+        else ExpiryDate = raw;
+    }
+
+    private void FormatCvc(ChangeEventArgs e)
+    {
+        var raw = e.Value?.ToString() ?? "";
+        CvcCode = new string(raw.Where(char.IsDigit).ToArray());
+        if (CvcCode.Length > 3) CvcCode = CvcCode.Substring(0, 3);
+    }
+
+    private async Task ProcessCardPayment()
+    {
+        // Проверка на заполненность полей
+        if (string.IsNullOrWhiteSpace(CardNumber) || CardNumber.Length < 19 ||
+            string.IsNullOrWhiteSpace(ExpiryDate) || ExpiryDate.Length < 5 ||
+            string.IsNullOrWhiteSpace(CvcCode) || CvcCode.Length < 3 ||
+            string.IsNullOrWhiteSpace(CardHolder))
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        await Task.Delay(1000); // Имитация связи с банком
+        IsSuccess = true;
+        await Task.Delay(3000); // Показ экрана "Успешно"
+        Nav.NavigateTo("/profile");
+    }
+
+    // ================= ИНИЦИАЛИЗАЦИЯ =================
+    protected override void OnInitialized()
+    {
+        // Если пользователь пришел со страницы Booking и выбрал СБП, сразу открываем его
+        if (!string.IsNullOrEmpty(method) && method == "sbp")
+        {
+            PaymentMethod = "sbp";
+            StartTimer();
+        }
+        else
+        {
+            PaymentMethod = "card";
+        }
+    }
+}
